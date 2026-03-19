@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>KIMBAL • Digital Twin Dashboard</title>
+
+    <link href="https://fonts.cdnfonts.com/css/seven-segment" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+    <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
+</head>
+<body>
+
+<div class="page-scale">
+
+<header>
+    <div class="logo-group">
+        <img
+            src="https://cdn.brandfetch.io/idvkczfxv2/theme/dark/logo.svg?c=1bxid64Mup7aczewSAYMX&t=1769707580049"
+            alt="Kimbal Logo"
+            class="logo-img"
+        >
+        <div class="tagline">Digital Twin</div>
+    </div>
+
+    <div class="header-right">
+        <div class="status-pill">
+            <span class="pulse-dot"></span>
+            1 ONLINE
+        </div>
+
+        <div class="search-container">
+            <input type="text" placeholder="Search digital twins..." class="search-input">
+            <span class="search-icon">🔍</span>
+        </div>
+
+        <button class="refresh-btn" id="refreshBtn">
+            <span>↻</span> REFRESH
+        </button>
+    </div>
+</header>
+
+<main class="grid-main">
+
+    <div>
+        <div class="meter-frame" style="padding:2rem;">
+
+            <div style="position:absolute; top:1.5rem; left:1.5rem; background:#001122; border:1px solid #0ea5e9; color:#7dd3fc; padding:0.4rem 0.9rem; border-radius:8px; font-family:monospace; font-size:0.9rem; z-index:10;">
+                DTID: 01
+            </div>
+
+            <div id="lcdBg" class="lcd-bg" style="padding:2.5rem 2.5rem 2rem;">
+
+				<div style="display:flex; gap:0.4rem; justify-content:center; margin-bottom:1.5rem; flex-wrap:nowrap; overflow-x:auto; padding: 0 0.5rem; scrollbar-width: thin;">
+					<div class="icon-item inactive" data-icon="rupee">₹</div>
+					<div class="icon-item inactive" data-icon="tamper">⚠</div>
+					<div class="icon-item inactive" data-icon="magnetic">🧲</div>
+					<div class="icon-item inactive" data-icon="battery">🔋</div>
+					<div class="icon-item inactive" data-icon="disconnect">🔌</div>
+					<div class="icon-item inactive" data-icon="neutral-disturbance" style="font-size:0.8rem; font-weight:bold;">ND</div>
+					<div class="icon-item inactive" data-icon="month-date" style="font-size:0.8rem; font-weight:bold;">MD</div>
+					<div class="icon-item inactive" data-icon="bill" style="font-size:0.8rem; font-weight:bold;">BILL</div>
+					<div class="icon-item inactive" data-icon="export" style="font-size:0.8rem; font-weight:bold;">EXP</div>
+					<div class="icon-item inactive" data-icon="net" style="font-size:0.8rem; font-weight:bold;">NET</div>
+					<div class="icon-item inactive" data-icon="earth">⏚</div>
+					<div class="icon-item inactive" data-icon="network">📶</div>
+					<div class="icon-item inactive" data-icon="k" style="font-size:1.15rem; font-weight:bold;">k</div>
+					<div class="icon-item inactive" data-icon="v" style="font-size:1.15rem; font-weight:bold;">V</div>
+					<div class="icon-item inactive" data-icon="slash" style="font-size:1.15rem; font-weight:bold;">\</div>
+					<div class="icon-item inactive" data-icon="forward" style="font-size:1.15rem; font-weight:bold;">/</div>
+					<div class="icon-item inactive" data-icon="a" style="font-size:1.15rem; font-weight:bold;">A</div>
+					<div class="icon-item inactive" data-icon="r" style="font-size:1.05rem; font-weight:bold;">r</div>
+					<div class="icon-item inactive" data-icon="h" style="font-size:1.15rem; font-weight:bold;">h</div>
+				</div>
+
+                <div style="margin-bottom:2.5rem;">
+                    <div id="numDisplay" class="seven-segment glow-cyan" style="font-size:4.8rem; color:#a5f3fc; text-align:left;">
+                        15
+                    </div>
+                </div>
+
+                <div id="mainDisplay" class="main-display seven-segment glow-cyan">
+                    <span class="main-digit" id="md0">1</span>
+					
+				
+                    <span class="main-digit" id="md1">2</span>
+                    <span class="main-sep off" id="sep0">.</span>
+
+                    <span class="main-digit" id="md2">3</span>
+                    <span class="main-sep off" id="sep2">:</span>
+
+                    <span class="main-digit" id="md3">4</span>
+					<span class="main-sep off" id="sep1">.</span>
+
+                    <span class="main-digit" id="md4">5</span>
+					<span class="main-sep off" id="sep4">:</span>
+					<span class="main-sep off" id="sep3">.</span>
+                    
+
+                    <span class="main-digit" id="md5">6</span>
+                    <span class="main-sep off" id="sep5">.</span>
+
+                    <span class="main-digit" id="md6">7</span>
+                </div>
+
+            </div>
+
+            <div style="margin-top:1.5rem; padding:0 1rem; display:flex; justify-content:space-between; align-items:center;">
+                <div style="display:flex; align-items:flex-start; gap:5rem;">
+
+                    <div style="display:flex; flex-direction:column; align-items:center; gap:0.4rem;">
+                        <div class="led-red" id="ledActive"></div>
+                        <div style="font-size:0.8rem; color:#f87171; font-family:monospace;">
+                            ACTIVE
+                        </div>
+                    </div>
+
+                    <div style="display:flex; flex-direction:column; align-items:center; gap:0.4rem;">
+                        <div class="led-red" id="ledReactive"></div>
+                        <div style="font-size:0.8rem; color:#f87171; font-family:monospace;">
+                            REACTIVE
+                        </div>
+                    </div>
+
+                </div>
+
+                <button id="meterButton" class="big-blue-btn" type="button">
+                    <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5">
+                        <path d="M13 10V3L4 14h7v7l9-11h-7z"/>
+                    </svg>
+                </button>
+            </div>
+
+            <div style="margin-top:1.5rem; font-size:0.9rem; color:#60a5fa; display:flex; justify-content:space-between; font-family:monospace;">
+                <div>
+                    <span id="onlineIndicator" style="color:#6ee7b7;">● Frontend UI CONNECTING</span>
+                </div>
+            </div>
+
+        </div>
+
+        <div style="margin-top:2rem; background:rgba(0,17,34,0.5); border:1px solid #1e3a5a; border-radius:16px; padding:1.75rem;">
+            <h3 style="color:#0ea5e9; font-size:1.4rem; margin:0 0 1.5rem; display:flex; align-items:center; gap:0.8rem;">
+                <span style="font-size:1.6rem;">🛠️</span> Simulate Action
+            </h3>
+
+            <div style="display:flex; flex-direction:column; gap:1.2rem;">
+                
+<!--                <div style="display:flex; justify-content:space-between; align-items:center;">-->
+<!--                    <span>Magnet</span>-->
+<!--                    <label style="display:flex; align-items:center; gap:0.8rem; cursor:pointer;">-->
+<!--                        <input type="checkbox" class="switch" id="simMagnet">-->
+<!--                        <span style="font-size:0.9rem; color:#94a3b8;">OFF / ON</span>-->
+<!--                    </label>-->
+<!--                </div>-->
+                
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                    <span>Open Terminal Cover</span>
+                    <label style="display:flex; align-items:center; gap:0.8rem; cursor:pointer;">
+                        <input type="checkbox" class="switch" id="simTerminalCover">
+                        <span style="font-size:0.9rem; color:#94a3b8;">CLOSED / OPEN</span>
+                    </label>
+                </div>
+
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                    <span>Open Meter Cover</span>
+                    <label style="display:flex; align-items:center; gap:0.8rem; cursor:pointer;">
+                        <input type="checkbox" class="switch" id="simMeterCover">
+                        <span style="font-size:0.9rem; color:#94a3b8;">CLOSED / OPEN</span>
+                    </label>
+                </div>
+
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                    <span>Open NIC Cover</span>
+                    <label style="display:flex; align-items:center; gap:0.8rem; cursor:pointer;">
+                        <input type="checkbox" class="switch" id="simNicCover">
+                        <span style="font-size:0.9rem; color:#94a3b8;">CLOSED / OPEN</span>
+                    </label>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div style="display:flex; flex-direction:column; gap:2rem;">
+
+        <div style="background:rgba(0,17,34,0.5); border:1px solid #1e3a5a; border-radius:16px; padding:1.75rem;">
+            <h3 style="color:#0ea5e9; font-size:1.4rem; margin:0 0 1.5rem; display:flex; align-items:center; gap:0.8rem;">
+                <span style="font-size:1.6rem;">⚡</span> Power Generator
+            </h3>
+
+            <div style="display:flex; flex-direction:column; gap:1rem; font-size:0.95rem;">
+
+                <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #1e3a5a; padding-bottom:0.75rem;">
+                    <span style="color:#94a3b8;">VOLTAGE</span>
+                    <div style="display:flex; align-items:center;">
+                        <input id="inputVoltage" class="power-input" type="number" step="0.1" value="229.7">
+                        <span style="font-size:0.8rem; color:#6b7280;">V</span>
+                    </div>
+                </div>
+
+                <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #1e3a5a; padding-bottom:0.75rem;">
+                    <span style="color:#94a3b8;">PHASE CURRENT</span>
+                    <div style="display:flex; align-items:center;">
+                        <input id="inputPhaseCurrent" class="power-input" type="number" step="0.01" value="2.15">
+                        <span style="font-size:0.8rem; color:#6b7280;">A</span>
+                    </div>
+                </div>
+
+                <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #1e3a5a; padding-bottom:0.75rem;">
+                    <span style="color:#94a3b8;">NEUTRAL CURRENT</span>
+                    <div style="display:flex; align-items:center;">
+                        <input id="inputNeutralCurrent" class="power-input" type="number" step="0.01" value="1.73">
+                        <span style="font-size:0.8rem; color:#6b7280;">A</span>
+                    </div>
+                </div>
+
+                <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #1e3a5a; padding-bottom:0.75rem;">
+                    <span style="color:#94a3b8;">POWER FACTOR</span>
+                    <input id="inputPowerFactor" class="power-input" type="number" step="0.01" min="-1" max="1" value="0.98">
+                </div>
+
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                    <span style="color:#94a3b8;">FREQUENCY</span>
+                    <div style="display:flex; align-items:center;">
+                        <input id="inputFrequency" class="power-input" type="number" step="0.01" value="50.02">
+                        <span style="font-size:0.8rem; color:#6b7280;">Hz</span>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <div style="background:rgba(0,17,34,0.5); border:1px solid #1e3a5a; border-radius:16px; padding:1.75rem;">
+            <h4 style="color:#94a3b8; font-size:0.85rem; letter-spacing:0.08em; margin:0 0 1.25rem; text-transform:uppercase;">Meter Information</h4>
+            <div style="display:flex; flex-direction:column; gap:1rem; font-size:0.95rem; font-family:monospace;">
+				<div style="display:flex; justify-content:space-between;">
+                    <span style="color:#6b7280;">Internal RTC</span>
+                    <span id="rtcDisplay">16 MAR 2026, 13:00</span>
+                </div>
+<!--                <div style="display:flex; justify-content:space-between;">-->
+<!--                    <span style="color:#6b7280;">Tamper Status</span>-->
+<!--                    <span style="color:#6ee7b7;">(0x12) NORMAL</span>-->
+<!--                </div>-->
+				<div style="display:flex; justify-content:space-between;">
+                    <span style="color:#6b7280;">Optical Port</span>
+                    <span>Not available</span>
+                </div>
+                <div style="display:flex; justify-content:space-between;">
+                    <span style="color:#6b7280;">NIC Port</span>
+                    <span>Not available</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- ────────────────────────────────────────────────
+             NEW CHANGELOG BOX ADDED HERE
+        ──────────────────────────────────────────────── -->
+        <div style="background:rgba(0,17,34,0.5); border:1px solid #1e3a5a; border-radius:16px; padding:1.75rem;">
+            <h4 style="color:#0ea5e9; font-size:1.1rem; margin:0 0 1.25rem; text-transform:uppercase; letter-spacing:0.08em; display:flex; align-items:center; gap:0.6rem;">
+                <span style="font-size:1.3rem;">📜</span> CHANGELOG
+            </h4>
+
+            <div style="font-size:0.95rem; line-height:1.5; color:#e2e8f0; font-family:monospace;">
+                <div style="margin-bottom:1.2rem;">
+                    <strong style="color:#7dd3fc;">Currently Simulated Devices:</strong><br>
+                    • Measurement data from RL78 (voltage, currents, PF, frequency)<br>
+                    • Tamper status from RL78 (Terminal, meter and NIC cover detections)<br>
+                    • LCD Display (main 7-digit + secondary 2-digit + icons bitmask)<br>
+                    • Physical button press/release events<br>
+                    • LCD backlight control<br>
+                    • Optical port communication<br>
+					• RTC data from RL78
+                </div>
+
+                <div style="margin-bottom:1.2rem;">
+                    <strong style="color:#f87171;">Not yet implemented:</strong><br>
+                    • Relay control & status<br>
+                    • NIC port communication<br>
+					• Metering mode on RL78
+                </div>
+
+                <div>
+                    <strong style="color:#6ee7b7;">Firmware Status:</strong><br>
+                    • Running the latest firmware release (2026.03 baseline)<br>
+					• LED pulse simulated for show only. Nothing to do with firmware
+                </div>
+            </div>
+        </div>
+        <!-- ──────────────────────────────────────────────── -->
+
+    </div>
+</main>
+
+<footer style="text-align:center; padding:2rem; color:#64748b; border-top:1px solid #1e3a5a; margin-top:2rem; font-size:0.9rem;">
+    © 2026 Kimbal Energy • Digital Twin Platform
+</footer>
+
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
